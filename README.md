@@ -1,58 +1,43 @@
-# Project Structure: Discord Bot Powerhouse (Hybrid & Dynamic DB)
+# Project Structure: Omnipotent v2.0 (Enterprise DBMS Edition)
 
 ## 🛠 Tech Stack
 - **Bot Core:** `discord.js v14`
-- **Database:** `better-sqlite3` (Fast, synchronous, perfect for SQLite)
-- **Backend API:** `Express.js` (Bridge between Bot DB and Dashboard)
-- **Frontend Dashboard:** `React.js` (Vite)
-- **Language:** JavaScript (CommonJS)
-- **Deployment:** Termux / Pterodactyl (Ubuntu-based)
+- **Database:** `Custom JSON Engine` (Surgical Path-based Storage)
+- **Backend API:** `Express.js` + `Passport.js` + `JWT Bearer Token`
+- **Frontend Dashboard:** `Vanilla JS` (High-Performance) + `Tailwind CSS`
+- **Auth:** Discord OAuth2 (JWT-based)
 
 ---
 
 ## 📂 Folder Structure
 ```text
 discord-bot-system/
-├── bot/                        # Bot Core Logic
+├── bot/
 │   ├── src/
-│   │   ├── core/               # Core System
+│   │   ├── core/
 │   │   │   ├── handlers/        # Command & Event Loaders
-│   │   │   │   ├── commandHandler.js
-│   │   │   │   └── eventHandler.js
-│   │   │   └── database/         # DB Wrapper & Schema Registry
-│   │   │       ├── dbManager.js  # Main DB Logic (The "Brain")
-│   │   │       └── registry.js   # Variable Definitions & Defaults
-│   │   ├── commands/            # Command Categories
-│   │   │   ├── admin/           # Admin Commands (e.g., add-var, set-money)
-│   │   │   ├── general/         # General Commands (e.g., ping, help)
-│   │   │   └── economy/         # Economy Commands (e.g., balance, shop)
-│   │   ├── events/              # Discord Events
-│   │   │   ├── client/           # Client-level events (ready.js, interactionCreate.js)
-│   │   │   └── guild/            # Guild-level events (guildMemberAdd.js)
+│   │   │   ├── database/         # New Structured DB Engine
+│   │   │   │   ├── dbManager.js  # Core Logic (Global, Server, Message, Users)
+│   │   │   │   └── registry.js   # Variable Definitions & Types
+│   │   │   └── logger/           # Centralized Error & Audit Logs
+│   │   ├── commands/            # Modular Commands (Admin, General, Economy)
+│   │   ├── events/              # Discord Event Listeners
 │   │   └── index.js             # Bot Entry Point
-│   ├── data/                    # SQLite Database Files
-│   │   └── bot_database.db
-│   └── config.json              # Bot Tokens & Prefix
+│   └── data/                    # JSON Database Storage
 │
-├── api/                        # Backend REST API
+├── api/
 │   ├── src/
-│   │   ├── controllers/         # Logic for each endpoint
-│   │   │   ├── varController.js # Manage Schema Registry
-│   │   │   ├── shopController.js # Manage Shop Items
-│   │   │   └── codeController.js # Manage Redeem Codes
-│   │   ├── routes/              # API Endpoints
-│   │   │   └── apiRoutes.js
+│   │   ├── auth/               # JWT & RBAC Middleware
+│   │   ├── controllers/        # Business Logic for API
+│   │   ├── routes/              # API Endpoints (Auth, User, Admin, Shop)
 │   │   └── server.js            # Express Entry Point
-│   └── package.json
 │
-├── dashboard/                  # Frontend React App
-│   ├── src/
-│   │   ├── components/          # UI Components (Table, Button, Modal)
-│   │   ├── pages/               # Dashboard Pages (Variables, Shop, Redeem)
-│   │   ├── services/            # API Call functions (Axios)
-│   │   └── App.jsx
-│   ├── index.html
-│   └── package.json
+├── dashboard/                  # Vanilla JS Enterprise Dashboard
+│   ├── index.html              # Single Page Application (SPA) Entry
+
+checklist:
+│   ├── assets/                  # CSS, Images, Icons
+│   └── scripts/                # Modular JS (Auth, UI, API Services)
 │
 └── package.json                # Root Workspace
 ```
@@ -61,37 +46,59 @@ discord-bot-system/
 
 ## ⚙️ Detailed Specifications
 
-### 1. Database Registry System (The Core Feature)
-Sistem ini mencegah `undefined` dan typo.
-- **Tabel `schema_registry`**: Menyimpan `var_name`, `default_value`, `category` (user/guild/global), dan `type` (number/string/boolean).
-- **Logic `dbManager.js`**:
-    - `getVar(targetId, varName)`:
-        1. Cek apakah `varName` ada di `schema_registry`. Jika tidak $\rightarrow$ Throw Error/Warning.
-        2. Cek apakah `targetId` punya value tersebut. Jika tidak $\rightarrow$ Ambil `default_value` dari registry dan simpan ke DB $\rightarrow$ Return value.
-    - `setVar(targetId, varName, value)`: Validasi `varName` di registry sebelum update.
+### 1. New Database Architecture (The 4-Layer System)
+Sistem penyimpanan data dibagi menjadi 4 kategori utama untuk efisiensi dan skalabilitas:
 
-### 2. Hybrid Command System
-- **Slash Commands**: Terdaftar via `REST` API Discord.
-- **Prefix Commands**: Handle via `messageCreate` event.
-- **Shared Logic**: File command akan mengekspor objek yang berisi logic untuk keduanya agar tidak menulis kode dua kali.
+| Category | Key Identifier | Use Case | Example Data |
+| :--- | :--- | :--- | :--- |
+| **Global** | `None` | Bot Config, Shop, Redeem | `maintenance: false`, `shop_items: [...]` |
+| **Server** | `guildId` | Server Settings | `prefix: '!', welcome_msg: 'Hello!'` |
+| **Message** | `authorId` | Message Stats/Tracking | `total_sent: 500, last_msg: '...'` |
+| **Users** | `userId` | User Economy & Progress | `money: 1000, gems: 50, rank: 'Elite'` |
 
-### 3. Admin Dashboard (React + Express)
-- **Variable Manager**: CRUD untuk tabel `schema_registry`. Mengubah default value secara real-time.
-- **Shop Manager**: CRUD untuk tabel `shop_items` (Item Name, Price, Effect).
-- **Redeem System**: Generate random string $\rightarrow$ Simpan di `redeem_codes` $\rightarrow$ Link ke reward (misal: `money: 1000`).
+**Variable Registry:** Setiap variabel harus terdaftar di `registry.js` dengan properti `{ default, type }`. Tipe yang didukung: `string`, `number`, `boolean`, `array`, `object`.
 
-### 4. Deployment Strategy
-- **Termux**: Jalankan `bot/` dan `api/` menggunakan `pm2` agar tetap running di background.
-- **Pterodactyl**: Gunakan Docker image Node.js. Port `api/` harus dibuka (exposed) agar Dashboard React bisa akses.
+### 2. Admin Dashboard: Variable Management System (VMS)
+Fitur utama untuk kontrol penuh atas database tanpa menyentuh kode:
+
+- **Global Manager:** Edit variabel global yang berdampak pada seluruh bot.
+- **User Manager:**
+    - Input `userId` $\rightarrow$ Load semua variabel user tersebut.
+    - Edit/Hapus/Tambah variabel spesifik untuk user tersebut.
+- **Server Manager:**
+    - Input `guildId` $\rightarrow$ Load semua setting server.
+    - Ubah prefix atau pesan welcome secara instan.
+- **Message Manager:**
+    - Input `authorId` $\rightarrow$ Pantau statistik pesan user.
+- **Registry Editor:**
+    - Menambah variabel baru ke dalam sistem.
+    - Pilih Kategori (`Global`, `Server`, `Message`, `Users`).
+    - Tentukan Tipe Data dan Nilai Default.
+
+### 3. Security & RBAC (Role-Based Access Control)
+- **SuperAdmin:** Akses penuh ke semua fitur, termasuk mengelola tim admin dan mengubah Registry.
+- **Manager:** Akses ke Variable Manager dan Shop Manager.
+- **Support:** Akses terbatas untuk melihat data user dan membantu masalah teknis.
+- **User:** Hanya bisa mengakses Profil, Shop, dan Redeem.
+
+### 4. Centralized Logging (Sentry-Style)
+- **Error Logs:** Menangkap crash dari Bot, API, dan Web $\rightarrow$ Kirim ke Discord (Embed + File).
+- **Audit Logs:** Mencatat setiap perubahan data yang dilakukan Admin (Siapa, Apa, Kapan).
 
 ---
 
-## 📦 Dependency Research (Latest)
-- **Bot:** `discord.js@14.x`, `better-sqlite3`, `dotenv`
-- **API:** `express`, `cors`, `better-sqlite3`
-- **Frontend:** `react`, `vite`, `axios`, `tailwindcss` (for styling)
+## 🗺️ Roadmap Pengembangan (Tahap Akhir)
 
-## 🚀 Execution Flow
-1. `bot/index.js` $\rightarrow$ Load Handlers $\rightarrow$ Init DB $\rightarrow$ Connect Discord.
-2. `api/server.js` $\rightarrow$ Connect to `bot_database.db` $\rightarrow$ Listen Requests.
-3. `dashboard/` $\rightarrow$ Request to `api/` $\rightarrow$ Update `schema_registry` $\rightarrow$ Bot automatically uses new defaults.
+- [ ] **Phase 1:** Bot Core & Basic DB (Selesai)
+- [ ] **Phase 2:** API & OAuth2 JWT (Selesai)
+- [ ] **Phase 3:** Vanilla JS Dashboard Base (Selesai)
+- [ ] **Phase 4:** Implementation of 4-Layer DB Logic (Sedang Berjalan)
+- [ ] **Phase 5:** Full VMS (Variable Management System) UI
+- [ ] **Phase 6:** Shop & Redeem System Integration
+- [ ] **Phase 7:** Final Polish & Deployment Ready
+
+---
+
+## 📦 Dependency Research
+- **Backend:** `express`, `passport-discord`, `jsonwebtoken`, `cors`
+- **Frontend:** `tailwindcss` (CDN), `axios` (CDN)
